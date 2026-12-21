@@ -18,7 +18,7 @@ const CONFIG = Object.freeze({
   // Cole aqui a URL do Apps Script publicado (termina em /exec). Veja
   // google-apps-script/README.md. Enquanto estiver vazia, a confirmação
   // e os presentes físicos não podem ser enviados.
-  sheetUrl: "",
+  sheetUrl: "https://script.google.com/macros/s/AKfycbwbOggAXjQDQJDnFkFfZVFkHrWDt0uhZ3zf129A5SidQ_erG-eHqIdattrIcdvgczo/exec",
   rsvpDeadline: "15 de janeiro de 2027",
 });
 
