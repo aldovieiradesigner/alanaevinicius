@@ -17,9 +17,8 @@ const CONFIG = Object.freeze({
   // Planilhas do Google (confirmações de presença e presentes físicos).
   // Cole aqui a URL do Apps Script publicado (termina em /exec). Veja
   // google-apps-script/README.md. Enquanto estiver vazia, a confirmação
-  // cai no WhatsApp e os presentes físicos não podem ser escolhidos.
+  // e os presentes físicos não podem ser enviados.
   sheetUrl: "",
-  rsvpWhatsapp: "5584900000000", // DDI + DDD + número, só dígitos
   rsvpDeadline: "15 de janeiro de 2027",
 });
 
@@ -297,7 +296,6 @@ function setupModal() {
 }
 
 /* ---------- confirmação de presença ---------- */
-const PLACEHOLDER_WHATSAPP = "5584900000000";
 const MIN_NAME_LENGTH = 3;
 const PHONE_DIGITS = { min: 10, max: 13 };
 
@@ -331,20 +329,6 @@ function showFieldErrors(form, errors) {
   });
 }
 
-function rsvpText(rsvp) {
-  const lines = [
-    "*Confirmação de presença · Casamento Alana & Vinicius*",
-    "",
-    `Nome: ${rsvp.name}`,
-    ...(rsvp.nickname ? [`Apelido: ${rsvp.nickname}`] : []),
-    `Presença: ${rsvp.attending ? "Sim, estarei lá! 🥂" : "Infelizmente não poderei ir"}`,
-  ];
-  if (rsvp.attending) lines.push(`Acompanhantes: ${rsvp.guests}`, `Total de pessoas: ${rsvp.guests + 1}`);
-  if (rsvp.phone) lines.push(`Telefone: ${rsvp.phone}`);
-  if (rsvp.message) lines.push("", `Recado: ${rsvp.message}`);
-  return lines.join("\n");
-}
-
 function setRsvpStatus(text, isError = false) {
   const status = $("#rsvpStatus");
   status.textContent = text;
@@ -369,20 +353,45 @@ async function sendRsvpToSheet(rsvp) {
   if (!result.ok) throw new Error(result.error || "Planilha recusou a confirmação");
 }
 
-function sendRsvpToWhatsapp(rsvp) {
-  if (CONFIG.rsvpWhatsapp === PLACEHOLDER_WHATSAPP) {
-    console.warn("Configure CONFIG.sheetUrl (planilha) ou CONFIG.rsvpWhatsapp.");
-  }
-  const url = `https://wa.me/${CONFIG.rsvpWhatsapp}?text=${encodeURIComponent(rsvpText(rsvp))}`;
-  const opened = window.open(url, "_blank", "noopener");
-  if (!opened) window.location.href = url;
+function firstName(rsvp) {
+  return rsvp.nickname || rsvp.name.split(" ")[0];
 }
 
 function rsvpThanks(rsvp) {
-  const who = rsvp.nickname || rsvp.name.split(" ")[0];
-  return rsvp.attending
-    ? `Presença confirmada, ${who}! Mal podemos esperar. ♥`
-    : `Obrigado por avisar, ${who}! Vamos sentir sua falta. ♥`;
+  const who = firstName(rsvp);
+  if (rsvp.attending) {
+    const party = rsvp.guests > 0 ? `Você e mais ${rsvp.guests} ${rsvp.guests === 1 ? "pessoa" : "pessoas"}` : "Sua presença";
+    return {
+      script: "presença confirmada",
+      title: `Oba, ${who}!`,
+      text: `${party} ${rsvp.guests > 0 ? "estão confirmados" : "está confirmada"} para 30 de janeiro de 2027, às 15h30. Mal podemos esperar para celebrar com você!`,
+    };
+  }
+  return {
+    script: "obrigado por avisar",
+    title: `Que pena, ${who}!`,
+    text: "Vamos sentir sua falta, mas agradecemos muito o carinho de responder. Sua resposta foi registrada.",
+  };
+}
+
+function showRsvpDone(form, rsvp) {
+  const done = $("#rsvpDone");
+  const message = rsvpThanks(rsvp);
+  $("#rsvpDoneScript").textContent = message.script;
+  $("#rsvpDoneTitle").textContent = message.title;
+  $("#rsvpDoneText").textContent = message.text;
+  form.hidden = true;
+  done.hidden = false;
+  done.focus();
+}
+
+function resetRsvp(form) {
+  form.reset();
+  $("#guestsField").hidden = false;
+  setRsvpStatus("");
+  $("#rsvpDone").hidden = true;
+  form.hidden = false;
+  $("#rsvpName").focus();
 }
 
 function setupRsvp() {
@@ -397,6 +406,8 @@ function setupRsvp() {
     })
   );
 
+  $("#rsvpAgain").addEventListener("click", () => resetRsvp(form));
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const rsvp = readRsvp(form);
@@ -407,8 +418,7 @@ function setupRsvp() {
       return;
     }
     if (!CONFIG.sheetUrl) {
-      sendRsvpToWhatsapp(rsvp);
-      setRsvpStatus(`Obrigado, ${rsvp.nickname || rsvp.name.split(" ")[0]}! É só enviar a mensagem no WhatsApp. ♥`);
+      setRsvpStatus("A confirmação ainda está sendo preparada. Tente de novo em breve.", true);
       return;
     }
 
@@ -417,9 +427,8 @@ function setupRsvp() {
     setRsvpStatus("Enviando…");
     try {
       await sendRsvpToSheet(rsvp);
-      form.reset();
-      guestsField.hidden = false;
-      setRsvpStatus(rsvpThanks(rsvp));
+      setRsvpStatus("");
+      showRsvpDone(form, rsvp);
     } catch (error) {
       console.error("Falha ao enviar a confirmação para a planilha:", error);
       setRsvpStatus("Não conseguimos enviar agora. Confira sua internet e tente de novo.", true);

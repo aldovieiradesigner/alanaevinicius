@@ -13,8 +13,8 @@
   <link rel="preload" href="assets/fonts/Cinzel-Regular.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/Cinzel-Bold.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/Allexis.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="assets/css/fonts.css?v=20261220f" />
-  <link rel="stylesheet" href="assets/css/style.css?v=20261220f" />
+  <link rel="stylesheet" href="assets/css/fonts.css?v=20261220h" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261220h" />
   <script>
     (function () {
       var root = document.documentElement;
@@ -238,6 +238,14 @@
             <button type="submit" class="btn btn--light">Confirmar presença →</button>
             <p class="rsvp__status" id="rsvpStatus" role="status" aria-live="polite"></p>
           </form>
+
+          <div class="rsvp__done" id="rsvpDone" tabindex="-1" role="status" aria-live="polite" hidden>
+            <img class="rsvp__done-crest" src="assets/img/brasao-claro.svg" alt="" aria-hidden="true" />
+            <p class="script" id="rsvpDoneScript"></p>
+            <h3 class="rsvp__done-title" id="rsvpDoneTitle"></h3>
+            <p class="rsvp__done-text" id="rsvpDoneText"></p>
+            <button type="button" class="rsvp__again" id="rsvpAgain">Responder por outra pessoa</button>
+          </div>
         </div>
       </div>
       <svg class="tear tear--bottom" aria-hidden="true"></svg>
@@ -350,10 +358,10 @@
     <audio id="playerAudio" src="assets/audio/palavras-ao-vento.m4a" preload="metadata" loop></audio>
   </div>
 
-  <script src="assets/js/qrcode.js?v=20261220f" defer></script>
-  <script src="assets/js/pix.js?v=20261220f" defer></script>
-  <script src="assets/js/sheet-api.js?v=20261220f" defer></script>
-  <script src="assets/js/home-gifts.js?v=20261220f" defer></script>
-  <script src="assets/js/main.js?v=20261220f" defer></script>
+  <script src="assets/js/qrcode.js?v=20261220h" defer></script>
+  <script src="assets/js/pix.js?v=20261220h" defer></script>
+  <script src="assets/js/sheet-api.js?v=20261220h" defer></script>
+  <script src="assets/js/home-gifts.js?v=20261220h" defer></script>
+  <script src="assets/js/main.js?v=20261220h" defer></script>
 </body>
 </html>

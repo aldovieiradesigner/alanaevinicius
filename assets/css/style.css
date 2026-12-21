@@ -1201,3 +1201,14 @@ html.is-intro .player { opacity: 0; }
 .gift .gift__art img { width: 100%; height: 100%; object-fit: cover; }
 .gift:hover .gift__art img { transform: scale(1.04); }
 .gifts__note { margin: 1.6rem 0 0; text-align: center; font-size: 0.72rem; letter-spacing: 0.08em; color: var(--cream); opacity: 0.6; font-style: italic; }
+
+/* mensagem depois de confirmar a presença */
+.rsvp__done { text-align: center; padding: 1.5rem 0 0.5rem; animation: rsvpDone 0.6s ease both; }
+.rsvp__done:focus { outline: none; }
+.rsvp__done-crest { width: 76px; height: auto; margin: 0 auto 0.6rem; display: block; opacity: 0.9; }
+.rsvp__done-title { font-family: "Cinzel", serif; font-size: 1.6rem; color: var(--cream); margin: 0.2rem 0 0.8rem; letter-spacing: 0.04em; }
+.rsvp__done-text { color: var(--cream); opacity: 0.9; line-height: 1.6; max-width: 34ch; margin: 0 auto 1.6rem; }
+.rsvp__again { background: none; border: 0; color: var(--gold); font: inherit; font-size: 0.78rem; letter-spacing: 0.08em; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@keyframes rsvpDone { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rsvp__done { animation: none; } }
+.rsvp__form[hidden], .rsvp__done[hidden] { display: none; }
