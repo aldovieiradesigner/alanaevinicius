@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Alana &amp; Vinicius · 30.01.2027</title>
+  <meta name="description" content="Alana & Vinicius vão se casar! 30 de janeiro de 2027, às 15h30, na Matriz Bem-Aventurada Lindalva e São Cristóvão, Assú/RN." />
+  <meta property="og:title" content="Alana & Vinicius · 30.01.2027" />
+  <meta property="og:description" content="Contamos com a sua presença no nosso grande dia." />
+  <meta property="og:image" content="assets/img/casal-sorriso.webp" />
+  <meta name="theme-color" content="#56603F" />
+  <link rel="icon" href="assets/img/brasao-oliva.svg" type="image/svg+xml" />
+  <link rel="preload" href="assets/fonts/Cinzel-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/Cinzel-Bold.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/Allexis.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="assets/css/fonts.css?v=20261220f" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261220f" />
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add("js");
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      root.classList.add("is-intro");
+      // segurança: libera o site mesmo se o main.js falhar
+      setTimeout(function () { root.classList.remove("is-intro"); }, 6000);
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- ============ INTRO (revelação do brasão) ============ -->
+  <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro__mark">
+      <img class="intro__crest" src="assets/img/brasao-oliva.svg" alt="" width="220" height="228" />
+      <p class="intro__names">Alana &amp; Vinicius</p>
+      <span class="intro__line"></span>
+      <p class="intro__date">30 · 01 · 2027</p>
+    </div>
+  </div>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav" id="nav">
+    <a href="#inicio" class="nav__brand" aria-label="Início">
+      <img src="assets/img/brasao-oliva.svg" alt="" width="44" height="46" />
+    </a>
+    <button class="nav__toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu" aria-label="Abrir menu">
+      <span></span><span></span>
+    </button>
+    <nav class="nav__menu" id="navMenu">
+      <a href="#inicio">Início</a>
+      <a href="#contagem">Contagem</a>
+      <a href="#casal">O Casal</a>
+      <a href="#local">O Local</a>
+      <a href="#rsvp">Confirmar Presença</a>
+      <a href="#presentes">Presentes</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============ HOME ============ -->
+    <section class="hero" id="inicio">
+      <div class="hero__content">
+        <img class="hero__crest reveal" src="assets/img/brasao-oliva.svg" alt="Brasão A&amp;V" width="200" height="208" />
+        <h1 class="hero__names reveal">Alana &amp; Vinicius</h1>
+        <p class="script hero__script reveal">vão se casar</p>
+
+        <div class="date-row reveal" aria-label="Sábado, 30 de janeiro de 2027">
+          <span class="date-row__side">Sábado</span>
+          <span class="date-row__day">30</span>
+          <span class="date-row__side">Janeiro<br />2027</span>
+        </div>
+        <p class="eyebrow reveal">Às quinze horas · Assú / RN</p>
+
+        <a href="#contagem" class="scroll-cue reveal" aria-label="Rolar para a contagem regressiva">
+          <span></span>
+        </a>
+      </div>
+
+      <figure class="hero__photo">
+        <img src="assets/img/casal-sorriso.webp" alt="Alana e Vinicius abraçados sob o céu azul" fetchpriority="high" />
+      </figure>
+    </section>
+
+    <!-- ============ CONTAGEM ============ -->
+    <section class="countdown" id="contagem">
+      <svg class="tear tear--top" aria-hidden="true"></svg>
+      <div class="countdown__inner">
+        <p class="script countdown__script reveal">faltam</p>
+        <div class="countdown__grid reveal" id="countdown" role="timer" aria-live="off">
+          <div class="countdown__unit"><span data-unit="days">000</span><small>Dias</small></div>
+          <div class="countdown__unit"><span data-unit="hours">00</span><small>Horas</small></div>
+          <div class="countdown__unit"><span data-unit="minutes">00</span><small>Minutos</small></div>
+          <div class="countdown__unit"><span data-unit="seconds">00</span><small>Segundos</small></div>
+        </div>
+        <p class="countdown__done" id="countdownDone" hidden>Chegou o grande dia!</p>
+        <div class="ornament reveal" aria-hidden="true"><span></span>✦<span></span></div>
+        <p class="eyebrow eyebrow--light reveal">para o nosso “sim”</p>
+        <a class="btn btn--light reveal" id="calendarLink" target="_blank" rel="noopener">Salvar na agenda</a>
+      </div>
+      <svg class="tear tear--bottom" aria-hidden="true"></svg>
+    </section>
+
+    <!-- ============ O CASAL ============ -->
+    <section class="couple" id="casal">
+      <div class="couple__layout">
+        <div class="couple__panel reveal">
+          <p class="script couple__script">nossa história</p>
+          <h2 class="section-title section-title--light">Três vezes “sim”</h2>
+          <p>
+            Nossa história começou em 2019, quando nossos caminhos se cruzaram e, aos poucos,
+            fomos descobrindo o quanto era bom estar juntos. Depois de cinco meses ficando e de
+            muita insistência de Vinicius, veio o primeiro “sim”: em <strong>9 de novembro de 2020</strong>,
+            Alana aceitou o pedido de namoro.
+          </p>
+          <p>
+            Desde então, o amor cresceu entre descobertas, cuidado e sonhos compartilhados.
+            Em <strong>1º de janeiro de 2024</strong>, veio o segundo “sim”, e o desejo de construir
+            uma vida juntos ganhou um novo significado com o nosso noivado.
+          </p>
+          <p>
+            Agora, em <strong>30 de janeiro de 2027</strong>, diremos “sim” diante de Deus, cercados
+            pelas pessoas que amamos. Levaremos ao altar a gratidão por tudo o que vivemos e a
+            certeza de que queremos continuar escolhendo um ao outro, todos os dias.
+          </p>
+          <span class="rule rule--light" aria-hidden="true"></span>
+        </div>
+
+        <figure class="couple__photo couple__photo--main reveal">
+          <img src="assets/img/casal-danca.webp" alt="Vinicius girando Alana numa dança ao ar livre" loading="lazy" />
+        </figure>
+
+        <figure class="couple__photo couple__photo--ring reveal">
+          <img src="assets/img/aliancas.webp" alt="Mão de Alana com o anel de noivado sobre o peito de Vinicius" loading="lazy" />
+        </figure>
+
+        <blockquote class="couple__quote reveal">
+          <cite class="couple__quote-ref">Colossenses 3:14</cite>
+          <span class="couple__quote-mark" aria-hidden="true">“</span>
+          <p>Acima de tudo, porém, revistam-se do amor, que é o elo perfeito.</p>
+          <span class="rule" aria-hidden="true"></span>
+        </blockquote>
+      </div>
+
+      <div class="gallery">
+        <figure class="reveal"><img src="assets/img/silhueta-beijo.webp" alt="Silhueta do casal no pôr do sol" loading="lazy" /></figure>
+        <figure class="reveal"><img src="assets/img/casal-olhar.webp" alt="Vinicius beija Alana, que olha para a câmera" loading="lazy" /></figure>
+        <figure class="reveal"><img src="assets/img/casal-beijo-testa.webp" alt="Vinicius beija a testa de Alana entre as árvores" loading="lazy" /></figure>
+        <figure class="reveal"><img src="assets/img/silhueta-danca.webp" alt="Silhueta do casal dançando ao entardecer" loading="lazy" /></figure>
+      </div>
+    </section>
+
+    <!-- ============ LOCAL ============ -->
+    <section class="venue" id="local">
+      <div class="venue__layout">
+        <div class="venue__info reveal">
+          <p class="eyebrow">A cerimônia</p>
+          <span class="rule" aria-hidden="true"></span>
+          <h2 class="section-title">Matriz<br />Bem-Aventurada Lindalva<br />e São Cristóvão</h2>
+          <p class="venue__city">Assú · Rio Grande do Norte</p>
+
+          <ul class="details">
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="1"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
+              <span><strong>Data</strong>Sábado, 30 de janeiro de 2027</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>
+              <span><strong>Horário</strong>15h30</span>
+            </li>
+          </ul>
+
+          <div class="venue__actions">
+            <a class="btn" id="mapsLink" target="_blank" rel="noopener">Como chegar →</a>
+          </div>
+        </div>
+
+        <figure class="venue__church reveal">
+          <img src="assets/img/igreja-matriz.webp" width="1448" height="1086" loading="lazy"
+               alt="Ilustração em aquarela da fachada da Matriz Bem-Aventurada Lindalva e São Cristóvão" />
+        </figure>
+      </div>
+    </section>
+
+    <!-- ============ CONFIRMAR PRESENÇA ============ -->
+    <section class="rsvp" id="rsvp">
+      <img class="rsvp__bg" src="assets/img/silhueta-danca.webp" alt="" aria-hidden="true" loading="lazy" />
+      <svg class="tear tear--top" aria-hidden="true"></svg>
+      <div class="rsvp__layout">
+        <div class="rsvp__card reveal">
+          <p class="script">confirme sua presença</p>
+          <h2 class="section-title section-title--light">Você vem?</h2>
+          <p class="rsvp__lead">
+            Confirme até
+            <strong id="rsvpDeadline"></strong>.
+          </p>
+
+          <form class="rsvp__form" id="rsvpForm" novalidate>
+            <div class="field">
+              <label for="rsvpName">Nome completo</label>
+              <input id="rsvpName" name="name" type="text" autocomplete="name" maxlength="80" required />
+              <small class="field__error" data-error-for="rsvpName"></small>
+            </div>
+
+            <div class="field">
+              <label for="rsvpNickname">Apelido <em>(opcional)</em></label>
+              <input id="rsvpNickname" name="nickname" type="text" autocomplete="nickname" maxlength="40" placeholder="Como os noivos te chamam" />
+            </div>
+
+            <fieldset class="field field--choice">
+              <legend>Presença</legend>
+              <label class="choice"><input type="radio" name="attending" value="sim" checked /> <span>Sim, estarei lá!</span></label>
+              <label class="choice"><input type="radio" name="attending" value="nao" /> <span>Infelizmente não poderei</span></label>
+            </fieldset>
+
+            <div class="field-row">
+              <div class="field" id="guestsField">
+                <label for="rsvpGuests">Acompanhantes</label>
+                <select id="rsvpGuests" name="guests">
+                  <option value="0">Só eu</option>
+                  <option value="1">+1 pessoa</option>
+                  <option value="2">+2 pessoas</option>
+                  <option value="3">+3 pessoas</option>
+                  <option value="4">+4 pessoas</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="rsvpPhone">WhatsApp <em>(opcional)</em></label>
+                <input id="rsvpPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="(84) 9 0000-0000" />
+                <small class="field__error" data-error-for="rsvpPhone"></small>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="rsvpMessage">Recado para os noivos <em>(opcional)</em></label>
+              <textarea id="rsvpMessage" name="message" rows="3" maxlength="400"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn--light">Confirmar presença →</button>
+            <p class="rsvp__status" id="rsvpStatus" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+      <svg class="tear tear--bottom" aria-hidden="true"></svg>
+    </section>
+
+    <!-- ============ PRESENTES ============ -->
+    <section class="gifts" id="presentes">
+      <svg class="tear tear--top" aria-hidden="true"></svg>
+      <div class="gifts__head reveal">
+        <p class="script gifts__script">lista de presentes</p>
+        <h2 class="section-title section-title--light">Presentes (nem tão) sérios</h2>
+        <p>
+          Sua presença já é o melhor presente. Mas, se quiser nos mimar, escolha um abaixo.
+        </p>
+      </div>
+
+      <div class="chips reveal" role="tablist" aria-label="Filtrar presentes">
+        <button class="chip is-active" data-filter="todos" role="tab" aria-selected="true">Todos</button>
+        <button class="chip" data-filter="casal" role="tab" aria-selected="false">Para o casal</button>
+        <button class="chip" data-filter="noiva" role="tab" aria-selected="false">Para a noiva</button>
+        <button class="chip" data-filter="noivo" role="tab" aria-selected="false">Para o noivo</button>
+      </div>
+
+      <ul class="gift-grid" id="giftGrid"></ul>
+      <p class="gifts__note">Imagens meramente ilustrativas.</p>
+
+      <div class="gifts__head gifts__head--home reveal">
+        <p class="script gifts__script">para a nossa casa</p>
+        <h2 class="section-title section-title--light">Presentes para o lar</h2>
+        <p>
+          Prefere dar um presente de verdade? Escolha um item, deixe seu nome
+          e a gente risca da lista. Os que já foram escolhidos aparecem marcados.
+        </p>
+      </div>
+
+      <ul class="gift-grid" id="homeGiftGrid"></ul>
+      <p class="gifts__note">Imagens meramente ilustrativas.</p>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <img class="footer__bg" src="assets/img/caminhando-por-do-sol.webp" alt="Alana e Vinicius caminhando de mãos dadas no pôr do sol" loading="lazy" />
+    <div class="footer__text">
+      <img src="assets/img/brasao-claro.svg" alt="" width="120" height="125" />
+      <p class="footer__names">Alana &amp; Vinicius</p>
+      <p class="eyebrow eyebrow--light">30 · 01 · 2027 · Assú / RN</p>
+      <p class="script footer__script">esperamos você!</p>
+    </div>
+  </footer>
+
+  <!-- ============ MODAL PRESENTE ============ -->
+  <dialog class="modal" id="giftModal" aria-labelledby="modalTitle">
+    <button class="modal__close" id="modalClose" aria-label="Fechar">×</button>
+    <img src="assets/img/brasao-oliva.svg" alt="" width="64" height="66" />
+    <p class="eyebrow">Você escolheu</p>
+    <h3 id="modalTitle"></h3>
+    <p class="modal__price" id="modalPrice"></p>
+    <p class="modal__hint">Aponte a câmera do app do seu banco para o QR Code:</p>
+    <div class="modal__qr" id="pixQr"></div>
+    <button class="btn btn--small modal__copy" id="copyPix" type="button">Copiar Pix copia e cola</button>
+    <p class="modal__holder">Chave Pix: <span id="pixKey"></span><br /><span id="pixHolder"></span></p>
+
+    <div class="modal__or" aria-hidden="true"><span>ou</span></div>
+    <button class="btn btn--small btn--ghost" id="payCard" type="button">Pagar no cartão</button>
+    <p class="modal__note" id="cardNote" role="status" aria-live="polite"></p>
+
+    <p class="script modal__thanks">obrigado pelo carinho!</p>
+  </dialog>
+
+  <dialog class="modal" id="homeGiftModal" aria-labelledby="homeModalTitle">
+    <button class="modal__close" id="homeModalClose" aria-label="Fechar">×</button>
+    <img src="assets/img/brasao-oliva.svg" alt="" width="64" height="66" />
+    <p class="eyebrow">Você escolheu</p>
+    <h3 id="homeModalTitle"></h3>
+    <p class="modal__stock" id="homeModalStock"></p>
+
+    <form class="modal__form" id="homeGiftForm" novalidate>
+      <div class="units" id="homeUnitsField" hidden>
+        <p class="units__label">Quantas cotas você quer dar?</p>
+        <div class="units__control">
+          <button type="button" class="units__btn" id="homeUnitsMinus" aria-label="Uma cota a menos">−</button>
+          <output class="units__value" id="homeUnits" aria-live="polite">1</output>
+          <button type="button" class="units__btn" id="homeUnitsPlus" aria-label="Uma cota a mais">+</button>
+        </div>
+        <p class="units__total" id="homeUnitsTotal"></p>
+      </div>
+      <div class="field">
+        <label for="homeGiver">Seu nome ou apelido</label>
+        <input id="homeGiver" name="giver" type="text" autocomplete="name" maxlength="60" required />
+        <small class="field__error" id="homeGiverError"></small>
+      </div>
+      <button type="submit" class="btn btn--small" id="homeGiftSubmit">Confirmar presente</button>
+    </form>
+    <p class="modal__note" id="homeGiftStatus" role="status" aria-live="polite"></p>
+
+    <p class="script modal__thanks" id="homeGiftThanks" hidden>obrigado pelo carinho!</p>
+  </dialog>
+
+  <!-- ============ PLAYER ============ -->
+  <div class="player" id="player" hidden>
+    <button class="player__btn" id="playerBtn" type="button" aria-pressed="false" aria-label="Tocar música">
+      <svg class="player__icon player__icon--play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+      <svg class="player__icon player__icon--pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>
+    </button>
+    <div class="player__info">
+      <span class="player__title">Palavras ao Vento</span>
+      <span class="player__artist">Cássia Eller</span>
+    </div>
+    <audio id="playerAudio" src="assets/audio/palavras-ao-vento.m4a" preload="metadata" loop></audio>
+  </div>
+
+  <script src="assets/js/qrcode.js?v=20261220f" defer></script>
+  <script src="assets/js/pix.js?v=20261220f" defer></script>
+  <script src="assets/js/sheet-api.js?v=20261220f" defer></script>
+  <script src="assets/js/home-gifts.js?v=20261220f" defer></script>
+  <script src="assets/js/main.js?v=20261220f" defer></script>
+</body>
+</html>

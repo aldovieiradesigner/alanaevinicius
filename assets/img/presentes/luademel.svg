@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180"><ellipse cx="120" cy="164" rx="78" ry="7" fill="#3b4230" opacity=".1"/>
+<circle cx="182" cy="46" r="20" fill="#e8c48f" stroke="#3b4230" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M20 112q25-10 50 0t50 0t50 0t50 0v52h-200z" fill="#7fa3b5" stroke="#3b4230" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M20 138q60-14 200 0v26h-200z" fill="#ead6a8" stroke="#3b4230" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M60 140q-6-50 14-90" fill="none" stroke="#a67c52" stroke-width="7" stroke-linecap="round"/>
+<path d="M74 50q-26-10-44 6q22-4 44-6zM74 50q-10-26 10-34q-2 18-10 34zM74 50q24-12 40 4q-22-2-40-4zM74 50q-30 4-36 26q16-18 36-26z" fill="#56603f" stroke="#3b4230" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="140" cy="122" r="26" fill="#6b3e26" stroke="#3b4230" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="140" cy="104" rx="16" ry="6" fill="#f4f1e8" stroke="#3b4230" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="146" y1="104" x2="162" y2="74" stroke="#3b4230" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M150 80q12-14 24 0z" fill="#c96f5a" stroke="#3b4230" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>

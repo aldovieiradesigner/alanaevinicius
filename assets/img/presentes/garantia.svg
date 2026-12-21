@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180"><ellipse cx="120" cy="164" rx="78" ry="7" fill="#3b4230" opacity=".1"/>
+<path d="M120 30l50 15v45c0 35-25 55-50 65c-25-10-50-30-50-65v-45z" fill="#56603f" stroke="#3b4230" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M98 86l15 15l30-32" fill="none" stroke="#f4f1e8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M104 24l16 8l16-8v18l-16-8l-16 8z" fill="#a67c52" stroke="#3b4230" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="120" cy="33" r="4" fill="#3b4230"/>
+<path d="M56 116h128l-8 10l8 10h-128l8-10z" fill="#e8c48f" stroke="#3b4230" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="120" y="131" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="13" fill="#3b4230">GARANTIA</text></svg>
