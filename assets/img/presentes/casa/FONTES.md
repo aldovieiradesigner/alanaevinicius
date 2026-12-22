@@ -15,5 +15,10 @@ necessidade de crédito). Meramente ilustrativas.
 | tapete.webp | https://unsplash.com/photos/p00r5JmTMpY |
 | triturador.webp | https://unsplash.com/photos/LbJ_jSAepKM |
 | sofa.webp | https://unsplash.com/photos/fZuleEfeA1Q |
+| talheres.webp | https://unsplash.com/photos/Oxpd_QAx-mQ |
+| abridor.webp | https://unsplash.com/photos/KFNMbc0EGYE |
+| quadro.webp | https://unsplash.com/photos/9u2GMRE8MdE |
+| toalhas.webp | https://unsplash.com/photos/d0RbiJeEMQI |
+| tapetes-cozinha.webp | https://unsplash.com/photos/DQpUeNzRj6s |
 
 Os desenhos .svg com o mesmo nome são a versão ilustrada anterior.

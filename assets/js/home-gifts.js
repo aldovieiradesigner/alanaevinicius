@@ -17,6 +17,11 @@ const HOME_GIFTS = Object.freeze([
   { id: "lencol", title: "Jogo de lençol", quantity: 5 },
   { id: "tapete", title: "Tapete", quantity: 2 },
   { id: "triturador", title: "Triturador", quantity: 1 },
+  { id: "talheres", title: "Conjunto de talheres", quantity: 1 },
+  { id: "abridor", title: "Abridor de vinho", quantity: 1 },
+  { id: "quadro", title: "Quadro decorativo", quantity: 1 },
+  { id: "toalhas", title: "Jogo de toalhas", quantity: 1 },
+  { id: "tapetes-cozinha", title: "Kit de tapetes para cozinha", quantity: 1 },
 ]);
 
 const GIVER_LENGTH = Object.freeze({ min: 2, max: 60 });
