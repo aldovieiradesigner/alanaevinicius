@@ -1165,8 +1165,11 @@ html.is-intro .player { opacity: 0; }
 .modal__form[hidden] { display: none; }
 .modal__form .field { width: min(300px, 100%); }
 .modal__form .field label { color: var(--olive-deep); opacity: 0.8; }
-.modal__form .field input { color: var(--ink); border-bottom-color: var(--line); }
-.modal__form .field input:focus { border-color: var(--bronze); }
+.modal__form .field input,
+.modal__form .field textarea { color: var(--ink); border-bottom-color: var(--line); }
+.modal__form .field textarea { border-color: var(--line); background: transparent; }
+.modal__form .field input:focus,
+.modal__form .field textarea:focus { border-color: var(--bronze); }
 .modal__form .field.has-error input { border-color: #b8483a; }
 .modal__form .field__error { color: #b8483a; }
 .modal__note.is-error { color: #b8483a; }

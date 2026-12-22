@@ -231,16 +231,17 @@ function setupFilters() {
 
 /* ---------- modal Pix ---------- */
 let currentPixPayload = "";
-let currentGift = null; // { id, units, price } do presente aberto no modal
+let currentGift = null; // { id, units, price, giver, message, ref } do presente aberto no modal
 
 function renderPixQr(container, payload) {
   const svg = new DOMParser().parseFromString(qrToSvg(payload, { color: "#3b4230", background: "#ffffff" }), "image/svg+xml").documentElement;
   container.replaceChildren(document.importNode(svg, true));
 }
 
-// gift.price é o valor total; units só existe nos presentes em cotas
+// gift.price é o valor total. Nas cotas o nome já foi pedido antes: vem com
+// units, giver e ref, e o modal abre direto no pagamento.
 function openGiftModal(gift) {
-  currentGift = { id: gift.id, units: gift.units || 1, price: gift.price };
+  currentGift = { units: 1, giver: "", message: "", ref: "", ...gift };
   const modal = $("#giftModal");
   const qr = $("#pixQr");
   $("#modalTitle").textContent = gift.title;
@@ -249,6 +250,7 @@ function openGiftModal(gift) {
   $("#pixHolder").textContent = CONFIG.pixHolder;
   $("#copyPix").textContent = "Copiar Pix copia e cola";
   resetCardPayment();
+  showGiverStep(!gift.giver);
 
   try {
     currentPixPayload = buildPixPayload({
@@ -266,6 +268,7 @@ function openGiftModal(gift) {
 
   if (typeof modal.showModal === "function") modal.showModal();
   else modal.setAttribute("open", "");
+  if (!gift.giver) $("#giverName").focus();
 }
 
 function setupModal() {
@@ -290,6 +293,7 @@ function setupModal() {
     const gift = currentGift;
     if (gift) payWithCard(gift, () => currentGift === gift);
   });
+  setupGiverStep();
 }
 
 /* ---------- confirmação de presença ---------- */

@@ -58,13 +58,16 @@ async function requestCheckoutUrl(gift) {
     id: gift.id,
     units: gift.units,
     amount: gift.price,
+    giver: gift.giver,
+    message: gift.message,
+    ref: gift.ref,
   });
   if (!result.ok) throw new Error(result.error || "Pagamento recusado pelo servidor");
   if (!isCheckoutUrl(result.url)) throw new Error("Link de pagamento inválido");
   return result.url;
 }
 
-// gift: { id, units, price } — price é o valor total
+// gift: { id, units, price, giver, message, ref } — price é o valor total
 // isCurrent: evita redirecionar se o convidado fechou o modal ou trocou de presente
 async function payWithCard(gift, isCurrent) {
   if (!CONFIG.cardPaymentEnabled) {
@@ -85,10 +88,23 @@ async function payWithCard(gift, isCurrent) {
 }
 
 /* ---------- volta do Mercado Pago ---------- */
+// pede para a planilha conferir a situação no Mercado Pago (reforço do aviso automático)
+async function confirmPaymentReturn(paymentId) {
+  if (!CONFIG.sheetUrl || !/^\d+$/.test(paymentId || "")) return;
+  try {
+    const result = await sheetApi.post(CONFIG.sheetUrl, { type: "confirm", payment_id: paymentId });
+    if (!result.ok) throw new Error(result.error || "Pagamento não encontrado");
+  } catch (error) {
+    console.error("Não foi possível atualizar a situação do pagamento:", error);
+  }
+}
+
 function showPaymentReturn() {
-  const status = new URLSearchParams(window.location.search).get(PAYMENT_PARAM);
+  const params = new URLSearchParams(window.location.search);
+  const status = params.get(PAYMENT_PARAM);
   if (!status || !Object.hasOwn(PAYMENT_MESSAGES, status)) return;
   const message = PAYMENT_MESSAGES[status];
+  confirmPaymentReturn(params.get("payment_id"));
 
   // limpa o endereço para a mensagem não reaparecer ao atualizar a página
   window.history.replaceState(null, "", window.location.pathname + window.location.hash);

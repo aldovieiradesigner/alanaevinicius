@@ -13,8 +13,8 @@
   <link rel="preload" href="assets/fonts/Cinzel-Regular.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/Cinzel-Bold.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/Allexis.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="assets/css/fonts.css?v=20261222c" />
-  <link rel="stylesheet" href="assets/css/style.css?v=20261222c" />
+  <link rel="stylesheet" href="assets/css/fonts.css?v=20261222d" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261222d" />
   <script>
     (function () {
       var root = document.documentElement;
@@ -304,16 +304,32 @@
     <p class="eyebrow">Você escolheu</p>
     <h3 id="modalTitle"></h3>
     <p class="modal__price" id="modalPrice"></p>
-    <p class="modal__hint">Aponte a câmera do app do seu banco para o QR Code:</p>
-    <div class="modal__qr" id="pixQr"></div>
-    <button class="btn btn--small modal__copy" id="copyPix" type="button">Copiar Pix copia e cola</button>
-    <p class="modal__holder">Chave Pix: <span id="pixKey"></span><br /><span id="pixHolder"></span></p>
+    <form class="modal__form" id="giverForm" novalidate>
+      <div class="field">
+        <label for="giverName">Seu nome ou apelido</label>
+        <input id="giverName" name="giver" type="text" autocomplete="name" maxlength="60" required aria-describedby="giverError" />
+        <small class="field__error" id="giverError"></small>
+      </div>
+      <div class="field">
+        <label for="giverMessage">Recado para os noivos <em>(opcional)</em></label>
+        <textarea id="giverMessage" name="message" rows="3" maxlength="300"></textarea>
+      </div>
+      <button type="submit" class="btn btn--small" id="giverSubmit">Continuar para o pagamento</button>
+    </form>
 
-    <div class="modal__or" aria-hidden="true"><span>ou</span></div>
-    <button class="btn btn--small btn--ghost" id="payCard" type="button">Pagar no cartão</button>
-    <p class="modal__note" id="cardNote" role="status" aria-live="polite"></p>
+    <div id="giftPayment" hidden>
+      <p class="modal__note" id="giverNote" role="status" aria-live="polite"></p>
+      <p class="modal__hint">Aponte a câmera do app do seu banco para o QR Code:</p>
+      <div class="modal__qr" id="pixQr"></div>
+      <button class="btn btn--small modal__copy" id="copyPix" type="button">Copiar Pix copia e cola</button>
+      <p class="modal__holder">Chave Pix: <span id="pixKey"></span><br /><span id="pixHolder"></span></p>
 
-    <p class="script modal__thanks">obrigado pelo carinho!</p>
+      <div class="modal__or" aria-hidden="true"><span>ou</span></div>
+      <button class="btn btn--small btn--ghost" id="payCard" type="button">Pagar no cartão</button>
+      <p class="modal__note" id="cardNote" role="status" aria-live="polite"></p>
+
+      <p class="script modal__thanks">obrigado pelo carinho!</p>
+    </div>
   </dialog>
 
   <dialog class="modal" id="homeGiftModal" aria-labelledby="homeModalTitle">
@@ -368,11 +384,12 @@
     <audio id="playerAudio" src="assets/audio/palavras-ao-vento.m4a" preload="metadata" loop></audio>
   </div>
 
-  <script src="assets/js/qrcode.js?v=20261222c" defer></script>
-  <script src="assets/js/pix.js?v=20261222c" defer></script>
-  <script src="assets/js/sheet-api.js?v=20261222c" defer></script>
-  <script src="assets/js/home-gifts.js?v=20261222c" defer></script>
-  <script src="assets/js/card-payment.js?v=20261222c" defer></script>
-  <script src="assets/js/main.js?v=20261222c" defer></script>
+  <script src="assets/js/qrcode.js?v=20261222d" defer></script>
+  <script src="assets/js/pix.js?v=20261222d" defer></script>
+  <script src="assets/js/sheet-api.js?v=20261222d" defer></script>
+  <script src="assets/js/home-gifts.js?v=20261222d" defer></script>
+  <script src="assets/js/card-payment.js?v=20261222d" defer></script>
+  <script src="assets/js/gift-giver.js?v=20261222d" defer></script>
+  <script src="assets/js/main.js?v=20261222d" defer></script>
 </body>
 </html>

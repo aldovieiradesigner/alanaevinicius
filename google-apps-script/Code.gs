@@ -7,7 +7,7 @@
  * POST type=rsvp  → nova linha na aba "Confirmações"
  * POST type=gift  → nova linha na aba "Quem vai dar" (se ainda houver unidades;
  *                   units > 1 para presentes em cotas, ex.: sofá)
- * POST type=checkout → link de pagamento no cartão (arquivo Pagamento.gs)
+ * POST type=present, checkout, confirm e avisos do Mercado Pago → Pagamento.gs
  * GET  action=physical-gifts → quantidades e quantos já foram escolhidos
  */
 const RSVP_SHEET = "Confirmações";
@@ -111,38 +111,44 @@ function saveGift(params) {
   }
 
   appendWithDate(book.getSheetByName(GIFTS_GIVERS_SHEET), [new Date(), id, gift.title, giver, units, amount || ""]);
-  return { ok: true, id, quantity: gift.quantity, given: gift.given + units };
+  const reply = { ok: true, id, quantity: gift.quantity, given: gift.given + units };
+  return isMoneyGift(id) ? { ...reply, ref: recordReservedGift(id, units, giver) } : reply;
 }
 
 /* ---------- entrada ---------- */
-const POST_HANDLERS = { rsvp: saveRsvp, gift: saveGift };
-
-function respondCheckout(params) {
+// gravações na planilha: uma de cada vez
+function withLock(action) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(LOCK_TIMEOUT_MS);
   try {
-    return respond(createCheckout(params));
-  } catch (error) {
-    console.error("Pedido de pagamento inválido:", error);
-    return respond({ ok: false, error: String(error.message || error) });
+    const result = action();
+    SpreadsheetApp.flush();
+    return result;
+  } finally {
+    lock.releaseLock();
   }
 }
 
+// checkout e confirm falam com o Mercado Pago, então só travam na hora de gravar
+const POST_HANDLERS = {
+  rsvp: (params) => withLock(() => saveRsvp(params)),
+  gift: (params) => withLock(() => saveGift(params)),
+  present: (params) => withLock(() => savePresent(params)),
+  checkout: (params) => createCheckout(params),
+  confirm: (params) => confirmPayment(params),
+};
+
 function doPost(e) {
   const params = (e && e.parameter) || {};
-  // não grava na planilha: fica fora da trava para não segurar as confirmações
-  if (params.type === "checkout") return respondCheckout(params);
+  if (params.origem === MP_WEBHOOK_ORIGIN) return handlePaymentNotice(e);
 
-  const handler = POST_HANDLERS[params.type || "rsvp"];
-  if (!handler) return respond({ ok: false, error: "Tipo inválido" });
-
-  const lock = LockService.getScriptLock();
+  const type = params.type || "rsvp";
+  if (!Object.prototype.hasOwnProperty.call(POST_HANDLERS, type)) return respond({ ok: false, error: "Tipo inválido" });
   try {
-    lock.waitLock(LOCK_TIMEOUT_MS);
-    return respond(handler(params));
+    return respond(POST_HANDLERS[type](params));
   } catch (error) {
-    console.error("Falha ao gravar (" + params.type + "):", error);
+    console.error("Falha ao atender (" + type + "):", error);
     return respond({ ok: false, error: String(error.message || error) });
-  } finally {
-    lock.releaseLock();
   }
 }
 

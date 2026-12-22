@@ -131,12 +131,14 @@ function setupUnitsControl(gift) {
 }
 
 // pagamento das cotas: reaproveita o modal de Pix/cartão dos presentes de brincadeira
-function openUnitsPayment(gift, units) {
+function openUnitsPayment(gift, units, giver, ref = "") {
   $("#homeGiftModal").close();
   const label = units === 1 ? "1 cota" : `${units} cotas`;
   openGiftModal({
     id: gift.id,
     units,
+    giver,
+    ref,
     title: `${gift.title.replace(/\s*\(.*\)$/, "")} · ${label}`,
     price: units * gift.unitPrice,
   });
@@ -203,7 +205,7 @@ async function submitHomeGift(event) {
   if (!CONFIG.sheetUrl && gift.unitPrice) {
     // sem planilha ainda: não registra, mas não impede o presente em dinheiro
     console.warn("CONFIG.sheetUrl vazio: cotas não registradas na planilha.");
-    openUnitsPayment(gift, units);
+    openUnitsPayment(gift, units, giver);
     return;
   }
   if (!CONFIG.sheetUrl) {
@@ -220,7 +222,7 @@ async function submitHomeGift(event) {
     const result = await sheetApi.post(CONFIG.sheetUrl, { type: "gift", id: gift.id, giver, units, amount });
     if (isValidCount(result)) applyHomeGiftCounts([result]);
     if (result.ok && gift.unitPrice) {
-      openUnitsPayment(findHomeGift(gift.id), units);
+      openUnitsPayment(findHomeGift(gift.id), units, giver, result.ref);
     } else if (result.ok) {
       showHomeGiftSuccess(findHomeGift(gift.id), giver);
     } else if (result.error === "esgotado") {

@@ -37,6 +37,20 @@ Mudou o preço de um presente? Mude também em `Pagamento.gs` e publique uma nov
 versão do script. Com valores diferentes, o cartão é recusado (o Pix continua).
 Para conferir: `node --test tests/*.test.js`.
 
+## Presentes em dinheiro (aba criada sozinha na planilha "Presentes físicos")
+
+Antes do pagamento o site pede o nome (obrigatório) e um recado (opcional).
+Cada presente vira uma linha na aba **Presentes em dinheiro**:
+
+- **Pix → "Conferir no extrato"**: o Pix vai direto para a chave e não avisa o
+  site. A linha mostra que a pessoa escolheu; confira no extrato se pagou.
+- **Cartão → "Aguardando pagamento"**, e depois "Pago", "Em análise", "Recusado"
+  ou "Devolvido". Muda sozinho com o aviso do Mercado Pago.
+
+Não mude o nome da aba, a ordem das colunas nem a coluna **Código** (é ela que
+liga a linha ao pagamento). Se a URL do script mudar, troque também
+`WEB_APP_URL` em `Pagamento.gs`.
+
 ## Presentes físicos
 
 - Aba **Lista**: ID, presente e quantidade. As colunas "Já vão dar", "Faltam" e
