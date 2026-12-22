@@ -29,7 +29,7 @@ const CHECKOUT_UNAVAILABLE = "Pagamento no cartão indisponível";
 const MONEY_SHEET = "Presentes em dinheiro";
 const MONEY_HEADER = ["Data/hora", "De quem", "Presente", "Valor", "Forma de pagamento", "Situação", "Recado", "Código"];
 const MONEY_WIDTHS = [130, 180, 340, 90, 150, 170, 340, 140];
-const MONEY_COLUMN = { payment: 5, status: 6, ref: 8 };
+const MONEY_COLUMN = { title: 3, payment: 5, status: 6, ref: 8 };
 const MONEY_LIMITS = { message: 300 };
 const UNKNOWN_GIVER = "Não informado";
 const REF_PATTERN = /^AV-[0-9a-f]{12}$/;
@@ -38,6 +38,7 @@ const STATUS_PIX = "Conferir no extrato";
 const STATUS_WAITING = "Aguardando pagamento";
 const STATUS_PAID = "Pago";
 const STATUS_REFUNDED = "Devolvido";
+const STATUS_MISMATCH = "Valor diferente, confira";
 const PAYMENT_STATUS = {
   approved: STATUS_PAID,
   pending: "Em análise",
@@ -86,14 +87,14 @@ function isMoneyGift(id) {
 // valida o pedido; o valor cobrado é sempre o deste arquivo, nunca o do navegador
 function readOrder(params) {
   const id = String(params.id || "").trim();
-  if (!isMoneyGift(id)) throw new Error("Presente não encontrado");
+  if (!isMoneyGift(id)) throw publicError("Presente não encontrado");
   const gift = CHECKOUT_GIFTS[id];
 
   const units = Number(params.units || 1);
-  if (!Number.isInteger(units) || units < 1 || units > (gift.maxUnits || 1)) throw new Error("Quantidade inválida");
+  if (!Number.isInteger(units) || units < 1 || units > (gift.maxUnits || 1)) throw publicError("Quantidade inválida");
 
   // se o convidado viu outro preço no site, é melhor avisar do que cobrar diferente
-  if (Number(params.amount) !== gift.price * units) throw new Error("Valor desatualizado");
+  if (Number(params.amount) !== gift.price * units) throw publicError("Valor desatualizado");
   return {
     id,
     title: gift.title,
@@ -122,9 +123,13 @@ function newRef() {
   return "AV-" + Utilities.getUuid().replace(/-/g, "").slice(0, 12).toLowerCase();
 }
 
+function orderTitle(order) {
+  return order.units > 1 ? order.title + " x " + order.units : order.title;
+}
+
 function recordOrder(order, payment, status) {
   const ref = newRef();
-  const title = order.units > 1 ? order.title + " x " + order.units : order.title;
+  const title = orderTitle(order);
   const sheet = moneySheet();
   const giver = order.giver || UNKNOWN_GIVER;
   appendWithDate(sheet, [new Date(), giver, title, order.price * order.units, payment, status, order.message, ref]);
@@ -142,7 +147,7 @@ function findOrderRow(sheet, ref) {
 
 function savePresent(params) {
   const order = readOrder(params);
-  if (order.giver.length < 2) throw new Error("Nome inválido");
+  if (order.giver.length < 2) throw publicError("Nome inválido");
   return { ok: true, ref: recordOrder(order, "Pix", STATUS_PIX) };
 }
 
@@ -157,12 +162,23 @@ function recordReservedGift(id, units, giver) {
   }
 }
 
+// a linha só serve se for do mesmo presente e valor e ainda não tiver sido paga:
+// sem isso, o código de um presente caro poderia ser quitado pagando um barato
+function canReuseRow(sheet, row, order) {
+  if (!row) return false;
+  const [title, value, , status] = sheet.getRange(row, MONEY_COLUMN.title, 1, 4).getValues()[0];
+  return title === orderTitle(order) && Number(value) === order.price * order.units && !isFinalStatus(status);
+}
+
+function isFinalStatus(status) {
+  return status === STATUS_PAID || status === STATUS_MISMATCH;
+}
+
 // o convidado preferiu o cartão: atualiza a linha dele, ou cria se não existir
 function markAsCard(order, ref) {
   const sheet = moneySheet();
   const row = findOrderRow(sheet, ref);
-  const isPaid = row && sheet.getRange(row, MONEY_COLUMN.status).getValue() === STATUS_PAID;
-  if (!row || isPaid) return recordOrder(order, "Cartão", STATUS_WAITING);
+  if (!canReuseRow(sheet, row, order)) return recordOrder(order, "Cartão", STATUS_WAITING);
   sheet.getRange(row, MONEY_COLUMN.payment, 1, 2).setValues([["Cartão", STATUS_WAITING]]);
   return ref;
 }
@@ -218,7 +234,10 @@ function requestPreference(preference) {
 function createCheckout(params) {
   const order = readOrder(params);
   try {
-    const ref = withLock(() => markAsCard(order, params.ref));
+    const ref = withLock(() => {
+      checkRate("checkout");
+      return markAsCard(order, params.ref);
+    });
     return { ok: true, ref, url: requestPreference(buildPreference(order, ref)) };
   } catch (error) {
     // o detalhe fica no registro do Apps Script; o convidado só vê a mensagem genérica
@@ -232,6 +251,7 @@ function createCheckout(params) {
 function syncPayment(paymentId) {
   const id = String(paymentId || "");
   if (!/^\d{5,20}$/.test(id)) return false;
+  checkRate("payments");
   const payment = callMercadoPago(MP_PAYMENTS_URL + id, { method: "get" });
   const status = PAYMENT_STATUS[payment.status];
   if (!status) return false;
@@ -240,10 +260,12 @@ function syncPayment(paymentId) {
     const sheet = moneySheet();
     const row = findOrderRow(sheet, payment.external_reference);
     if (!row) return false;
+    const [value, , current] = sheet.getRange(row, MONEY_COLUMN.title + 1, 1, 3).getValues()[0];
     // uma tentativa recusada antes não pode apagar um pagamento aprovado
-    const cell = sheet.getRange(row, MONEY_COLUMN.status);
-    if (cell.getValue() === STATUS_PAID && status !== STATUS_REFUNDED) return true;
-    cell.setValue(status);
+    if (isFinalStatus(current) && status !== STATUS_REFUNDED) return true;
+    // "Pago" só quando o valor aprovado cobre o valor da linha
+    const isShort = status === STATUS_PAID && !(Number(payment.transaction_amount) >= Number(value));
+    sheet.getRange(row, MONEY_COLUMN.status).setValue(isShort ? STATUS_MISMATCH : status);
     return true;
   });
 }

@@ -46,6 +46,11 @@ Cada presente vira uma linha na aba **Presentes em dinheiro**:
   site. A linha mostra que a pessoa escolheu; confira no extrato se pagou.
 - **Cartão → "Aguardando pagamento"**, e depois "Pago", "Em análise", "Recusado"
   ou "Devolvido". Muda sozinho com o aviso do Mercado Pago.
+  "Valor diferente, confira" = o valor aprovado é menor que o da linha.
+
+O script aceita um número limitado de envios a cada 10 minutos (`RATE_LIMITS`
+em `Code.gs`), para frear robôs. Se muitos convidados responderem juntos e
+aparecer "Muitos envios", aumente o número e publique uma nova versão.
 
 Não mude o nome da aba, a ordem das colunas nem a coluna **Código** (é ela que
 liga a linha ao pagamento). Se a URL do script mudar, troque também

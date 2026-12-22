@@ -17,8 +17,12 @@ const GIFTS_GIVERS_SHEET = "Quem vai dar";
 const DATE_FORMAT = "dd/MM/yyyy HH:mm";
 const LIMITS = { name: 80, nickname: 40, phone: 20, message: 400, giver: 60 };
 const MAX_GUESTS = 4;
-const MAX_AMOUNT = 100000;
 const LOCK_TIMEOUT_MS = 10000;
+// envios aceitos por tipo a cada 10 minutos, somando todos os visitantes
+// (o Apps Script não informa de quem é o pedido). Freia robôs, não convidados.
+const RATE_WINDOW_SECONDS = 600;
+const RATE_LIMITS = { rsvp: 60, gift: 40, present: 40, checkout: 40, payments: 200 };
+const GENERIC_ERROR = "Não foi possível registrar agora";
 
 /* ---------- utilitários ---------- */
 // impede que um texto começando com = + - @ vire fórmula na planilha
@@ -31,6 +35,26 @@ function respond(body) {
   return ContentService.createTextOutput(JSON.stringify(body)).setMimeType(ContentService.MimeType.JSON);
 }
 
+// erro com mensagem que o convidado pode ver; os demais viram GENERIC_ERROR
+function publicError(message) {
+  return Object.assign(new Error(message), { isPublic: true });
+}
+
+// falha do cache não pode derrubar o site: nesse caso só registra e deixa passar
+function checkRate(type) {
+  const windowId = Math.floor(Date.now() / 1000 / RATE_WINDOW_SECONDS);
+  const key = "envios-" + type + "-" + windowId;
+  let count = 0;
+  try {
+    const cache = CacheService.getScriptCache();
+    count = (parseInt(cache.get(key), 10) || 0) + 1;
+    cache.put(key, String(count), RATE_WINDOW_SECONDS);
+  } catch (error) {
+    console.error("Limite de envios indisponível:", error);
+  }
+  if (count > RATE_LIMITS[type]) throw publicError("Muitos envios agora. Tente de novo em alguns minutos.");
+}
+
 function appendWithDate(sheet, row) {
   sheet.appendRow(row);
   sheet.getRange(sheet.getLastRow(), 1).setNumberFormat(DATE_FORMAT);
@@ -39,7 +63,7 @@ function appendWithDate(sheet, row) {
 /* ---------- confirmação de presença ---------- */
 function readRsvp(params) {
   const name = clean(params.name, LIMITS.name);
-  if (name.length < 3) throw new Error("Nome inválido");
+  if (name.length < 3) throw publicError("Nome inválido");
   const attending = params.attending === "Sim";
   const guests = attending ? Math.min(Math.max(parseInt(params.guests, 10) || 0, 0), MAX_GUESTS) : 0;
   return [
@@ -97,22 +121,24 @@ function listGifts() {
 function saveGift(params) {
   const id = String(params.id || "").trim();
   const giver = clean(params.giver, LIMITS.giver);
-  if (giver.length < 2) throw new Error("Nome inválido");
+  if (giver.length < 2) throw publicError("Nome inválido");
 
   const units = parseInt(params.units, 10) || 1;
-  if (units < 1) throw new Error("Quantidade inválida");
-  const amount = Math.min(Math.max(parseFloat(params.amount) || 0, 0), MAX_AMOUNT);
+  // só presentes em cotas aceitam mais de uma unidade por vez; o valor sai do catálogo, não do navegador
+  const isShared = isMoneyGift(id);
+  if (units < 1 || (!isShared && units > 1)) throw publicError("Quantidade inválida");
+  const amount = isShared ? units * CHECKOUT_GIFTS[id].price : "";
 
   const book = giftsBook();
   const gift = readGiftCounts(book).find((item) => item.id === id);
-  if (!gift) throw new Error("Presente não encontrado");
+  if (!gift) throw publicError("Presente não encontrado");
   if (gift.given + units > gift.quantity) {
     return { ok: false, error: "esgotado", id, quantity: gift.quantity, given: gift.given };
   }
 
-  appendWithDate(book.getSheetByName(GIFTS_GIVERS_SHEET), [new Date(), id, gift.title, giver, units, amount || ""]);
+  appendWithDate(book.getSheetByName(GIFTS_GIVERS_SHEET), [new Date(), id, gift.title, giver, units, amount]);
   const reply = { ok: true, id, quantity: gift.quantity, given: gift.given + units };
-  return isMoneyGift(id) ? { ...reply, ref: recordReservedGift(id, units, giver) } : reply;
+  return isShared ? { ...reply, ref: recordReservedGift(id, units, giver) } : reply;
 }
 
 /* ---------- entrada ---------- */
@@ -131,9 +157,9 @@ function withLock(action) {
 
 // checkout e confirm falam com o Mercado Pago, então só travam na hora de gravar
 const POST_HANDLERS = {
-  rsvp: (params) => withLock(() => saveRsvp(params)),
-  gift: (params) => withLock(() => saveGift(params)),
-  present: (params) => withLock(() => savePresent(params)),
+  rsvp: (params) => withLock(() => { checkRate("rsvp"); return saveRsvp(params); }),
+  gift: (params) => withLock(() => { checkRate("gift"); return saveGift(params); }),
+  present: (params) => withLock(() => { checkRate("present"); return savePresent(params); }),
   checkout: (params) => createCheckout(params),
   confirm: (params) => confirmPayment(params),
 };
@@ -148,7 +174,7 @@ function doPost(e) {
     return respond(POST_HANDLERS[type](params));
   } catch (error) {
     console.error("Falha ao atender (" + type + "):", error);
-    return respond({ ok: false, error: String(error.message || error) });
+    return respond({ ok: false, error: error.isPublic ? error.message : GENERIC_ERROR });
   }
 }
 

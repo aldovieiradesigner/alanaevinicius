@@ -37,6 +37,7 @@ function fakeSheet(rows = []) {
 
 function loadBackend({ token = "TOKEN", status = 201, body = { init_point: INIT_POINT }, payment = {} } = {}) {
   const calls = [];
+  const cache = new Map();
   const lock = { depth: 0 };
   const sheets = { Lista: fakeSheet(LIST.map((row) => [...row])), "Quem vai dar": fakeSheet([["Data"]]) };
   const book = {
@@ -48,6 +49,12 @@ function loadBackend({ token = "TOKEN", status = 201, body = { init_point: INIT_
     PropertiesService: { getScriptProperties: () => ({ getProperty: () => token }) },
     SpreadsheetApp: { openById: () => book, flush() {} },
     LockService: { getScriptLock: () => ({ waitLock() { lock.depth += 1; }, releaseLock() { lock.depth -= 1; } }) },
+    CacheService: {
+      getScriptCache: () => ({
+        get: (key) => (cache.has(key) ? cache.get(key) : null),
+        put: (key, value) => cache.set(key, String(value)),
+      }),
+    },
     Utilities: { getUuid: () => crypto.randomUUID() },
     HtmlService: { createHtmlOutput: (html) => ({ html }) },
     UrlFetchApp: {
@@ -67,7 +74,7 @@ function loadBackend({ token = "TOKEN", status = 201, body = { init_point: INIT_
   const send = (params) => plain(context.doPost({ parameter: params }));
   const post = (params) => send({ type: "checkout", ...params });
   const money = () => (sheets["Presentes em dinheiro"]?.rows || []).slice(1);
-  return { context, calls, post, send, money, payment, sheets };
+  return { context, calls, cache, post, send, money, payment, sheets };
 }
 
 function siteGifts() {
@@ -158,7 +165,7 @@ test("cartão atualiza a mesma linha e o aviso marca como pago", () => {
   assert.equal(money().length, 1);
   assert.deepEqual(money()[0].slice(4, 6), ["Cartão", "Aguardando pagamento"]);
 
-  Object.assign(payment, { status: "approved", external_reference: ref });
+  Object.assign(payment, { status: "approved", external_reference: ref, transaction_amount: 30 });
   assert.equal(send(notice("123456789")).html, "ok");
   assert.equal(money()[0][5], "Pago");
 
@@ -176,7 +183,7 @@ test("volta do convidado confere a situação; aviso falso não muda nada", () =
   const { ref } = send(PRESENT);
   assert.equal(send({ type: "confirm", payment_id: "../users/me" }).ok, false);
   assert.equal(calls.length, 0);
-  Object.assign(payment, { status: "approved", external_reference: "AV-000000000000" });
+  Object.assign(payment, { status: "approved", external_reference: "AV-000000000000", transaction_amount: 30 });
   assert.equal(send({ type: "confirm", payment_id: "123456789" }).ok, false);
   assert.equal(money()[0][5], "Conferir no extrato");
   payment.external_reference = ref;
@@ -207,4 +214,68 @@ test("endereço do aviso é o mesmo do site e tipos desconhecidos são recusados
   const { context, send } = loadBackend();
   assert.ok(read("assets/js/main.js").includes(vm.runInContext("WEB_APP_URL", context)));
   assert.equal(send({ type: "constructor" }).ok, false);
+});
+
+/* ---------- segurança ---------- */
+test("código de um presente caro não serve para pagar um barato", () => {
+  const { send, post, money, calls, payment } = loadBackend();
+  const expensive = send({ type: "present", id: "garantia", amount: "200", giver: "Zé" });
+  const cheap = post({ ...PRESENT, ref: expensive.ref, type: "checkout" });
+  assert.notEqual(cheap.ref, expensive.ref);
+  assert.equal(JSON.parse(calls[0].options.payload).external_reference, cheap.ref);
+
+  Object.assign(payment, { status: "approved", external_reference: cheap.ref, transaction_amount: 30 });
+  send(notice("123456789"));
+  assert.deepEqual(money().map((row) => [row[3], row[5]]), [[200, "Conferir no extrato"], [30, "Pago"]]);
+});
+
+test("pagamento abaixo do valor da linha não vira Pago", () => {
+  const { send, money, payment } = loadBackend();
+  const { ref } = send({ type: "present", id: "garantia", amount: "200", giver: "Zé" });
+  [30, undefined].forEach((amount) => {
+    Object.assign(payment, { status: "approved", external_reference: ref, transaction_amount: amount });
+    send(notice("123456789"));
+    assert.equal(money()[0][5], "Valor diferente, confira");
+  });
+});
+
+test("presente comum aceita uma unidade por vez e o valor das cotas é calculado no script", () => {
+  const { send, sheets } = loadBackend();
+  assert.equal(send({ type: "gift", id: "boleira", giver: "Bia", units: "2" }).ok, false);
+  assert.equal(send({ type: "gift", id: "sofa", giver: "Bia", units: "2", amount: "1" }).ok, true);
+  assert.deepEqual(sheets["Quem vai dar"].rows[1].slice(4), [2, 200]);
+});
+
+test("limita envios em sequência, por tipo", () => {
+  const { send, money, cache } = loadBackend();
+  const replies = Array.from({ length: 200 }, () => send(PRESENT));
+  const accepted = replies.filter((reply) => reply.ok).length;
+  assert.ok(accepted >= 20 && accepted < 100, `aceitos: ${accepted}`);
+  assert.equal(money().length, accepted);
+  assert.match(replies.at(-1).error, /Muitos envios/);
+  assert.equal(send({ type: "gift", id: "boleira", giver: "Bia" }).ok, true);
+  cache.clear();
+  assert.equal(send(PRESENT).ok, true);
+});
+
+test("limita consultas ao Mercado Pago", () => {
+  const { send, calls } = loadBackend();
+  Array.from({ length: 1000 }, () => send({ type: "confirm", payment_id: "123456789" }));
+  assert.ok(calls.length > 0 && calls.length < 500, `consultas: ${calls.length}`);
+});
+
+test("erro interno não aparece para quem chamou", () => {
+  const { send, sheets } = loadBackend();
+  delete sheets.Lista;
+  const { error } = send({ type: "gift", id: "boleira", giver: "Bia" });
+  assert.equal(error, "Não foi possível registrar agora");
+});
+
+test("CSP do site libera só o script embutido atual", () => {
+  const html = read("index.html");
+  const [, policy] = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/);
+  const [, inline] = html.match(/<script>([\s\S]*?)<\/script>/);
+  const hash = crypto.createHash("sha256").update(inline).digest("base64");
+  assert.ok(policy.includes(`'sha256-${hash}'`), `atualize a CSP: sha256-${hash}`);
+  assert.doesNotMatch(policy.match(/script-src[^;]*/)[0], /unsafe/);
 });
