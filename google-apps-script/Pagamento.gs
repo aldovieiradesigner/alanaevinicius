@@ -77,6 +77,7 @@ const CHECKOUT_GIFTS = {
   fila: { title: "Senha de fura-fila, porque a noiva não espera", price: 90 },
   saideira: { title: "Patrocínio da 5ª saideira do noivo", price: 40 },
   contaate10: { title: "Curso intensivo de contar até 10 (ela trava no 3)", price: 110 },
+  penetra: { title: "Levar um convidado que não foi convidado", price: 100 },
   sofa: { title: "Sofá novo (cotas)", price: 100, maxUnits: 20 },
 };
 

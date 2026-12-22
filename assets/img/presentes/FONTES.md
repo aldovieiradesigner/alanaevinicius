@@ -29,3 +29,4 @@ necessidade de crédito). Meramente ilustrativas. Os .svg são os desenhos anter
 | fila.webp | https://images.unsplash.com/photo-1715520928476-cd350276d96e |
 | saideira.webp | https://images.unsplash.com/photo-1436076863939-06870fe779c2 |
 | contaate10.webp | https://images.unsplash.com/photo-1688398159040-5aea0cd2a919 |
+| penetra.webp | https://images.unsplash.com/photo-1701722579310-e033b550d55e |

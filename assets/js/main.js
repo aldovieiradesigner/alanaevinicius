@@ -47,6 +47,7 @@ const GIFTS = Object.freeze([
   { img: "fila", title: "Senha de fura-fila, porque a noiva não espera", price: 90, cat: "noiva" },
   { img: "saideira", title: "Patrocínio da 5ª saideira do noivo", price: 40, cat: "noivo" },
   { img: "contaate10", title: "Curso intensivo de contar até 10 (ela trava no 3)", price: 110, cat: "noiva" },
+  { img: "penetra", title: "Levar um convidado que não foi convidado", price: 100, cat: "casal" },
 ]);
 
 const CATEGORY_LABEL = Object.freeze({ casal: "Para o casal", noiva: "Para a noiva", noivo: "Para o noivo" });
