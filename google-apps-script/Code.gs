@@ -7,6 +7,7 @@
  * POST type=rsvp  → nova linha na aba "Confirmações"
  * POST type=gift  → nova linha na aba "Quem vai dar" (se ainda houver unidades;
  *                   units > 1 para presentes em cotas, ex.: sofá)
+ * POST type=checkout → link de pagamento no cartão (arquivo Pagamento.gs)
  * GET  action=physical-gifts → quantidades e quantos já foram escolhidos
  */
 const RSVP_SHEET = "Confirmações";
@@ -116,8 +117,20 @@ function saveGift(params) {
 /* ---------- entrada ---------- */
 const POST_HANDLERS = { rsvp: saveRsvp, gift: saveGift };
 
+function respondCheckout(params) {
+  try {
+    return respond(createCheckout(params));
+  } catch (error) {
+    console.error("Pedido de pagamento inválido:", error);
+    return respond({ ok: false, error: String(error.message || error) });
+  }
+}
+
 function doPost(e) {
   const params = (e && e.parameter) || {};
+  // não grava na planilha: fica fora da trava para não segurar as confirmações
+  if (params.type === "checkout") return respondCheckout(params);
+
   const handler = POST_HANDLERS[params.type || "rsvp"];
   if (!handler) return respond({ ok: false, error: "Tipo inválido" });
 

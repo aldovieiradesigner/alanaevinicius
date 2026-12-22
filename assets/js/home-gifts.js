@@ -134,7 +134,12 @@ function setupUnitsControl(gift) {
 function openUnitsPayment(gift, units) {
   $("#homeGiftModal").close();
   const label = units === 1 ? "1 cota" : `${units} cotas`;
-  openGiftModal({ title: `${gift.title.replace(/\s*\(.*\)$/, "")} · ${label}`, price: units * gift.unitPrice });
+  openGiftModal({
+    id: gift.id,
+    units,
+    title: `${gift.title.replace(/\s*\(.*\)$/, "")} · ${label}`,
+    price: units * gift.unitPrice,
+  });
 }
 
 /* ---------- modal ---------- */

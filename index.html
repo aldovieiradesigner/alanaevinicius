@@ -13,8 +13,8 @@
   <link rel="preload" href="assets/fonts/Cinzel-Regular.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/Cinzel-Bold.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/Allexis.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="assets/css/fonts.css?v=20261220j" />
-  <link rel="stylesheet" href="assets/css/style.css?v=20261220j" />
+  <link rel="stylesheet" href="assets/css/fonts.css?v=20261222c" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261222c" />
   <script>
     (function () {
       var root = document.documentElement;
@@ -345,6 +345,16 @@
     <p class="script modal__thanks" id="homeGiftThanks" hidden>obrigado pelo carinho!</p>
   </dialog>
 
+  <!-- ============ VOLTA DO PAGAMENTO NO CARTÃO ============ -->
+  <dialog class="modal" id="paymentModal" aria-labelledby="paymentTitle">
+    <button class="modal__close" id="paymentClose" aria-label="Fechar">×</button>
+    <img src="assets/img/brasao-oliva.svg" alt="" width="64" height="66" />
+    <h3 id="paymentTitle"></h3>
+    <p id="paymentText"></p>
+    <p class="script modal__thanks" id="paymentThanks" hidden>obrigado pelo carinho!</p>
+    <button class="btn btn--small" id="paymentOk" type="button">Voltar ao site</button>
+  </dialog>
+
   <!-- ============ PLAYER ============ -->
   <div class="player" id="player" hidden>
     <button class="player__btn" id="playerBtn" type="button" aria-pressed="false" aria-label="Tocar música">
@@ -358,10 +368,11 @@
     <audio id="playerAudio" src="assets/audio/palavras-ao-vento.m4a" preload="metadata" loop></audio>
   </div>
 
-  <script src="assets/js/qrcode.js?v=20261220j" defer></script>
-  <script src="assets/js/pix.js?v=20261220j" defer></script>
-  <script src="assets/js/sheet-api.js?v=20261220j" defer></script>
-  <script src="assets/js/home-gifts.js?v=20261220j" defer></script>
-  <script src="assets/js/main.js?v=20261220j" defer></script>
+  <script src="assets/js/qrcode.js?v=20261222c" defer></script>
+  <script src="assets/js/pix.js?v=20261222c" defer></script>
+  <script src="assets/js/sheet-api.js?v=20261222c" defer></script>
+  <script src="assets/js/home-gifts.js?v=20261222c" defer></script>
+  <script src="assets/js/card-payment.js?v=20261222c" defer></script>
+  <script src="assets/js/main.js?v=20261222c" defer></script>
 </body>
 </html>

@@ -16,8 +16,26 @@ Um único Apps Script atende as duas. Para ligar o site (uma vez só, ~3 minutos
 5. Copie a URL que termina em `/exec` e cole em `CONFIG.sheetUrl`
    no arquivo `assets/js/main.js`.
 
-Enquanto `sheetUrl` estiver vazio, a confirmação de presença vai pelo WhatsApp
-e os presentes físicos aparecem, mas ainda não podem ser escolhidos.
+Enquanto `sheetUrl` estiver vazio, a confirmação de presença e a escolha dos
+presentes físicos ficam indisponíveis.
+
+## Pagamento no cartão (Mercado Pago)
+
+1. No Mercado Pago, em **Suas integrações**, crie uma aplicação com
+   **Checkout Pro** e ative as **credenciais de produção**.
+2. No Apps Script: **Configurações do projeto → Propriedades do script →
+   Adicionar**. Propriedade `MP_ACCESS_TOKEN`, valor = Access Token de produção.
+   O token nunca vai para o código, para o site nem para o GitHub.
+3. No editor, substitua o conteúdo de `Code.gs` pelo desta pasta. Depois clique
+   em **+ → Script**, chame de `Pagamento` e cole o `Pagamento.gs`. Salve.
+4. Escolha a função **testarCartao** e clique em **Executar**. Autorize o acesso.
+   O registro deve mostrar "Tudo certo!" e um link (criar o link não cobra nada).
+5. **Implantar → Gerenciar implantações → editar → Nova versão → Implantar.**
+6. Em `assets/js/main.js`, mude `cardPaymentEnabled` para `true` e publique o site.
+
+Mudou o preço de um presente? Mude também em `Pagamento.gs` e publique uma nova
+versão do script. Com valores diferentes, o cartão é recusado (o Pix continua).
+Para conferir: `node --test tests/*.test.js`.
 
 ## Presentes físicos
 

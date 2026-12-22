@@ -11,9 +11,9 @@ const CONFIG = Object.freeze({
   pixHolder: "Banco Mercado Pago",
   pixName: "Alana e Vinicius", // nome que aparece no Pix (até 25 letras)
   pixCity: "Assu", // cidade do recebedor (até 15 letras)
-  // Cartão via Mercado Pago: ainda não configurado. Quando estiver pronto,
-  // mude para true e ligue o checkout em payWithCard().
-  cardPaymentEnabled: false,
+  // Cartão via Mercado Pago (card-payment.js). Só mude para true depois de
+  // publicar o Apps Script com o token: veja google-apps-script/README.md.
+  cardPaymentEnabled: true,
   // Planilhas do Google (confirmações de presença e presentes físicos).
   // Cole aqui a URL do Apps Script publicado (termina em /exec). Veja
   // google-apps-script/README.md. Enquanto estiver vazia, a confirmação
@@ -200,7 +200,7 @@ function giftCard(gift) {
   const foot = el("div", "gift__foot");
   const button = el("button", "btn btn--small", "Presentear");
   button.type = "button";
-  button.addEventListener("click", () => openGiftModal(gift));
+  button.addEventListener("click", () => openGiftModal({ id: gift.img, title: gift.title, price: gift.price }));
   foot.append(el("span", "gift__price", currency.format(gift.price)), button);
 
   li.append(art, top, el("h3", "gift__title", gift.title), foot);
@@ -231,13 +231,16 @@ function setupFilters() {
 
 /* ---------- modal Pix ---------- */
 let currentPixPayload = "";
+let currentGift = null; // { id, units, price } do presente aberto no modal
 
 function renderPixQr(container, payload) {
   const svg = new DOMParser().parseFromString(qrToSvg(payload, { color: "#3b4230", background: "#ffffff" }), "image/svg+xml").documentElement;
   container.replaceChildren(document.importNode(svg, true));
 }
 
+// gift.price é o valor total; units só existe nos presentes em cotas
 function openGiftModal(gift) {
+  currentGift = { id: gift.id, units: gift.units || 1, price: gift.price };
   const modal = $("#giftModal");
   const qr = $("#pixQr");
   $("#modalTitle").textContent = gift.title;
@@ -245,7 +248,7 @@ function openGiftModal(gift) {
   $("#pixKey").textContent = CONFIG.pixKey;
   $("#pixHolder").textContent = CONFIG.pixHolder;
   $("#copyPix").textContent = "Copiar Pix copia e cola";
-  $("#cardNote").textContent = "";
+  resetCardPayment();
 
   try {
     currentPixPayload = buildPixPayload({
@@ -265,16 +268,6 @@ function openGiftModal(gift) {
   else modal.setAttribute("open", "");
 }
 
-function payWithCard() {
-  const note = $("#cardNote");
-  if (!CONFIG.cardPaymentEnabled) {
-    note.textContent = "Pagamento no cartão via Mercado Pago chega em breve. Por enquanto, use o Pix 💚";
-    return;
-  }
-  // ponto de integração do checkout do Mercado Pago (cartão)
-  note.textContent = "Pagamento no cartão indisponível no momento.";
-}
-
 function setupModal() {
   const modal = $("#giftModal");
   $("#modalClose").addEventListener("click", () => modal.close());
@@ -292,7 +285,11 @@ function setupModal() {
       button.textContent = "Copie manualmente";
     }
   });
-  $("#payCard").addEventListener("click", payWithCard);
+  modal.addEventListener("close", () => { currentGift = null; });
+  $("#payCard").addEventListener("click", () => {
+    const gift = currentGift;
+    if (gift) payWithCard(gift, () => currentGift === gift);
+  });
 }
 
 /* ---------- confirmação de presença ---------- */
@@ -524,6 +521,10 @@ function setupIntro(onDone) {
   intro.addEventListener("animationend", (event) => {
     if (event.animationName === "introOut") finish();
   });
+  // celular lento: o limite de segurança do index.html corta a abertura no meio
+  intro.addEventListener("animationcancel", (event) => {
+    if (event.animationName === "introOut") finish();
+  });
   intro.addEventListener("click", skip);
   window.addEventListener("keydown", skip, { once: true });
 }
@@ -614,10 +615,14 @@ function init() {
   setupFilters();
   setupHomeGifts();
   setupModal();
+  setupCardPayment();
   setupRsvp();
   setupNav();
   setupPlayer();
-  setupIntro(setupReveal);
+  setupIntro(() => {
+    setupReveal();
+    showPaymentReturn();
+  });
 }
 
 init();
